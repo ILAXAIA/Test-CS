@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platonus — Тестирование</title>
+    <style>
+        :root {
+            --bg-body: #f1f3f6;
+            --bg-card: #ffffff;
+            --sidebar-bg: #263238;
+            --sidebar-hover: #37474f;
+            --sidebar-active: #1e282d;
+            --text-main: #333333;
+            --text-muted: #6c757d;
+            --border-color: #e5e8ec;
+            --crimson-btn: #c2185b;
+            --blue-btn: #0069d9;
+            --green-answered: #00a878;
+            --blue-current: #0056b3;
+            --gray-unanswered: #e9ecef;
+            --red-wrong: #dc3545;
+            --yellow-star: #ffc107;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Верхняя системная панель (Navbar) */
+        .top-navbar {
+            background: #ffffff;
+            height: 50px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 15px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .burger-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #555;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .burger-btn:hover {
+            background: #f0f2f5;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .sitemap-btn {
+            background-color: var(--crimson-btn);
+            color: #ffffff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .lang-switch {
+            font-size: 12px;
+            color: #666;
+            font-weight: 500;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .lang-switch span.active {
+            color: #000;
+            font-weight: 700;
+        }
+
+        .mail-icon-wrap {
+            position: relative;
+            color: #666;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .mail-badge {
+            position: absolute;
+            top: -6px;
+            right: -8px;
+            background: #e53935;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 1px 4px;
+            border-radius: 8px;
+        }
+
+        .mini-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #cfd8dc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: #37474f;
+            position: relative;
+        }
+
+        .mini-avatar::after {
+            content: "";
+            width: 7px;
+            height: 7px;
+            background: #4caf50;
+            border: 1.5px solid #fff;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 0;
+            right: 0;
+        }
+
+        /* Основной макет с левой панелью */
+        .layout-wrapper {
+            display: flex;
+            flex: 1;
+            position: relative;
+        }
+
+        .sidebar {
+            width: 240px;
+            background-color: var(--sidebar-bg);
+            color: #cfd8dc;
+            flex-shrink: 0;
+            transition: margin-left 0.25s ease, transform 0.25s ease;
+            z-index: 90;
+        }
+
+        .sidebar.collapsed {
+            margin-left: -240px;
+        }
+
+        .sidebar-header {
+            padding: 14px 16px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #ffffff;
+            background: #1c262b;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 8px 0;
+        }
+
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 16px;
+            color: #b0bec5;
+            text-decoration: none;
+            font-size: 13px;
+            border-left: 3px solid transparent;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .sidebar-menu li a:hover {
+            background: var(--sidebar-hover);
+            color: #ffffff;
+        }
+
+        .sidebar-menu li.active a {
+            background: var(--sidebar-active);
+            color: #ffffff;
+            border-left-color: var(--crimson-btn);
+            font-weight: 500;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 50px 0 0 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 85;
+        }
+
+        /* Контентная область */
+        .main-content {
+            flex: 1;
+            padding: 14px;
+            max-width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 980px;
+            width: 100%;
+            margin: 0 auto;
+            flex: 1;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 6px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--border-color);
+            margin-bottom: 14px;
+        }
+
+        /* Верхняя карточка студента и таймера */
+        .student-card-top {
+            padding: 10px 16px;
+            border-bottom: 1px solid #f0f2f5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        .student-card-body {
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .student-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .student-avatar {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            border: 2px solid #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 600;
+            color: #475569;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .student-avatar::after {
+            content: "";
+            width: 13px;
+            height: 13px;
+            background: #22c55e;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 3px;
+            right: 3px;
+        }
+
+        .subject-info p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .subject-info span {
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        .timer-box {
+            text-align: right;
+            margin-left: auto;
+        }
+
+        .timer-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.3;
+        }
+
+        .timer-value {
+            font-size: 23px;
+            font-weight: 500;
+            color: #495057;
+            margin: 4px 0;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-text {
+            font-size: 11.5px;
+            color: #007bff;
+            margin-bottom: 8px;
+        }
+
+        .show-all-btn {
+            background-color: var(--blue-btn);
+            color: #ffffff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .show-all-btn:hover {
+            background-color: #0056b3;
+        }
+
+        /* Карточка вопроса */
+        .question-card {
+            padding: 18px 20px;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .q-nav-arrows {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 13.5px;
+            color: #555;
+        }
+
+        .arrow-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: #777;
+            padding: 2px 6px;
+        }
+
+        .arrow-btn:hover {
+            color: #000;
+        }
+
+        .q-select {
+            border: none;
+            background: transparent;
+            font-size: 13.5px;
+            color: #444;
+            font-weight: 500;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .star-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #d1d5db;
+            transition: color 0.15s;
+        }
+
+        .star-btn.active {
+            color: var(--yellow-star);
+        }
+
+        .question-text {
+            font-size: 15px;
+            font-weight: 700;
+            color: #222;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            padding: 13px 16px;
+            background-color: #f8f9fa;
+            border: 1px solid #f0f0f0;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.15s;
+            font-size: 13.5px;
+            color: #333;
+        }
+
+        .option-item:hover {
+            background-color: #f1f4f8;
+        }
+
+        .option-item input[type="radio"] {
+            margin-right: 14px;
+            width: 16px;
+            height: 16px;
+            accent-color: #0069d9;
+            cursor: pointer;
+        }
+
+        .option-item.correct-ans {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+            font-weight: 500;
+        }
+
+        .option-item.wrong-ans {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+
+        /* Нижняя сетка и кнопка Завершить */
+        .bottom-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding-top: 12px;
+        }
+
+        .question-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            max-width: 740px;
+        }
+
+        .grid-btn {
+            min-width: 28px;
+            height: 28px;
+            padding: 0 6px;
+            border: none;
+            border-radius: 4px;
+            background-color: var(--gray-unanswered);
+            color: #495057;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .grid-btn.answered {
+            background-color: var(--green-answered);
+            color: #ffffff;
+        }
+
+        .grid-btn.current {
+            background-color: var(--blue-current);
+            color: #ffffff;
+        }
+
+        .grid-btn.flagged::after {
+            content: "★";
+            position: absolute;
+            top: -4px;
+            right: -1px;
+            font-size: 8px;
+            color: var(--yellow-star);
+            text-shadow: 0 0 2px #000;
+        }
+
+        .grid-btn.res-correct {
+            background-color: var(--green-answered);
+            color: #ffffff;
+        }
+
+        .grid-btn.res-wrong {
+            background-color: var(--red-wrong);
+            color: #ffffff;
+        }
+
+        .finish-btn {
+            background-color: #ffffff;
+            border: 1px solid #d1d5db;
+            color: #4b5563;
+            padding: 8px 20px;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .finish-btn:hover {
+            background-color: #f3f4f6;
+        }
+
+        /* Модальное окно "Показать все вопросы" */
+        .all-questions-panel {
+            display: none;
+            padding: 16px 20px;
+        }
+
+        .all-q-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .all-q-item:hover {
+            background: #f9fafb;
+        }
+
+        /* Результат */
+        .result-banner {
+            display: none;
+            background: #e8f4fd;
+            border: 1px solid #b8daff;
+            padding: 14px 18px;
+            border-radius: 6px;
+            margin-bottom: 14px;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .restart-btn {
+            background: #0056b3;
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        /* Футер как в Platonus */
+        .platonus-footer {
+            text-align: center;
+            font-size: 11px;
+            color: #888;
+            padding: 16px 0 6px;
+        }
+
+        /* Адаптив для телефонов (как на скриншоте) */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                top: 50px;
+                bottom: 0;
+                left: 0;
+                margin-left: 0;
+                transform: translateX(-100%);
+            }
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+            .sidebar.collapsed {
+                margin-left: 0;
+            }
+            .sidebar-overlay.active {
+                display: block;
+            }
+            .student-card-body {
+                align-items: flex-start;
+            }
+            .timer-box {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+                border-top: 1px solid #f0f2f5;
+                padding-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Верхняя навигационная панель -->
+    <header class="top-navbar">
+        <div class="nav-left">
+            <button class="burger-btn" onclick="toggleSidebar()" title="Меню">&#9776;</button>
+        </div>
+        <div class="nav-right">
+            <button class="sitemap-btn" onclick="toggleSidebar()">&#128423; Карта сайта</button>
+            <div class="lang-switch">
+                <span>KZ</span> | <span class="active">RU</span> | <span>EN</span>
+            </div>
+            <div class="mail-icon-wrap">
+                &#9993;
+                <span class="mail-badge">3</span>
+            </div>
+            <div class="mini-avatar" id="miniAvatar">ST</div>
+        </div>
+    </header>
+
+    <div class="layout-wrapper">
+        <!-- Левая боковая панель -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <span>PLATONUS</span>
+                <span style="font-size: 11px; color: #90a4ae; font-weight: 400;">IITU</span>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#" onclick="return false;">&#127968; Главная страница</a></li>
+                <li><a href="#" onclick="return false;">&#128100; Личный кабинет</a></li>
+                <li><a href="#" onclick="return false;">&#128197; Расписание занятий</a></li>
+                <li><a href="#" onclick="return false;">&#128214; Учебная аудитория</a></li>
+                <li><a href="#" onclick="return false;">&#128203; Журнал оценок</a></li>
+                <li class="active"><a href="#" onclick="return false;">&#9997; Тестирование</a></li>
+                <li><a href="#" onclick="return false;">&#128196; Транскрипт</a></li>
+                <li><a href="#" onclick="return false;">&#128172; Сообщения</a></li>
+            </ul>
+        </aside>
+
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+        <!-- Основной контент -->
+        <main class="main-content">
+            <div class="container">
+                <!-- Итоги -->
+                <div class="result-banner" id="resultBanner">
+                    <div>
+                        <strong id="scoreText" style="font-size: 15px;">Результат: 0 из 0</strong>
+                        <p style="font-size: 12.5px; color: #555; margin-top: 3px;">Выбирайте номера вопросов снизу, чтобы проверить свои ответы.</p>
+                    </div>
+                    <button class="restart-btn" onclick="restartTest()">Пройти заново</button>
+                </div>
+
+                <!-- Карточка дисциплины и таймера -->
+                <div class="card">
+                    <div class="student-card-top">
+                        <span id="studentFullName">Студент IITU</span>
+                        <span style="color: #888; cursor: pointer;" onclick="toggleStudentBody()">&#8963;</span>
+                    </div>
+                    <div class="student-card-body" id="studentCardBody">
+                        <div class="student-left">
+                            <div class="student-avatar" id="bigAvatar">ST</div>
+                            <div class="subject-info">
+                                <p>&#128218; Дисциплина: <span id="subjectName">Физика</span></p>
+                                <p>&#128337; Время тестирования: <span id="totalTimeText">40 мин.</span></p>
+                                <p>&#9776; Вид контроля: <span id="controlType">Текущая оценка</span></p>
+                            </div>
+                        </div>
+                        <div class="timer-box">
+                            <div class="timer-label">До завершения<br>осталось</div>
+                            <div class="timer-value" id="timerDisplay">40:00</div>
+                            <div class="progress-text" id="progressText">Вы ответили на 0 из 0</div>
+                            <button class="show-all-btn" onclick="toggleAllQuestions()">Показать все вопросы</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Панель обзора всех вопросов (скрыта по умолчанию) -->
+                <div class="card all-questions-panel" id="allQuestionsPanel">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <strong style="font-size:14px;">Список всех вопросов</strong>
+                        <button class="finish-btn" style="padding:4px 10px;" onclick="toggleAllQuestions()">Закрыть</button>
+                    </div>
+                    <div id="allQuestionsList"></div>
+                </div>
+
+                <!-- Карточка текущего вопроса -->
+                <div class="card question-card">
+                    <div class="question-header">
+                        <div class="q-nav-arrows">
+                            <button class="arrow-btn" onclick="prevQuestion()">&#8249;</button>
+                            <select class="q-select" id="questionSelect" onchange="jumpToQuestion(this.value)"></select>
+                            <button class="arrow-btn" onclick="nextQuestion()">&#8250;</button>
+                        </div>
+                        <button class="star-btn" id="starBtn" onclick="toggleFlag()" title="Отметить вопрос">&#9733;</button>
+                    </div>
+
+                    <div class="question-text" id="questionText">Загрузка...</div>
+
+                    <div class="options-list" id="optionsContainer"></div>
+
+                    <div class="bottom-controls">
+                        <div class="question-grid" id="questionGrid"></div>
+                        <button class="finish-btn" id="finishBtn" onclick="finishTest()">Завершить</button>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="platonus-footer">
+                &copy; Platonus v5.28.1 build# 54 | 2006-2026 Platonus
+            </footer>
+        </main>
+    </div>
+
+<script>
+    // ==========================================
+    // НАСТРОЙКИ И БАЗА ВОПРОСОВ (КУЛЬТУРОЛОГИЯ)
+    // ==========================================
+    const TEST_CONFIG = {
+        studentName: "Студент IITU",
+        initials: "ST",
+        subject: "Культурология",
+        controlType: "Текущая оценка",
+        timeMinutes: 60
+    };
+
+    const questions = [
+        {
+            q: "1. The term “hegemony,” as used in Cultural Studies to describe the dominant cultural norms and values that maintain social control, was originally developed by which thinker?",
+            options: ["E) Clifford Geertz", "C) Antonio Gramsci", "D) Jean Baudrillard", "B) Theodor Adorno", "A) Karl Marx"],
+            correct: 1
+        },
+        {
+            q: "2. What is the main focus of cultural relativism in Cultural Studies?",
+            options: ["C) That each culture must be understood in its own terms without ethnocentric judgment", "E) That culture is determined solely by economic systems", "D) The classification of cultures according to religious traditions", "B) That all cultural practices should be judged by universal moral standards", "A) The belief that some cultures are more advanced than others"],
+            correct: 0
+        },
+        {
+            q: "3. What role does media play in Cultural Studies?",
+            options: ["D) It is studied mainly for its technological innovations", "C) It is analyzed as a powerful tool that shapes ideology, identity, and cultural norms", "A) It is considered a neutral transmitter of factual information", "B) It is ignored in favor of traditional cultural expressions", "E) It is valued only for its entertainment function"],
+            correct: 1
+        },
+        {
+            q: "4. Which of the following best defines culture in the context of Cultural Studies?",
+            options: ["C) The shared beliefs, values, customs, behaviors, and artifacts of a group", "B) The collection of economic systems in a society", "A) The study of biology and human evolution", "D) The formal political structure of a society", "E) A static and unchanging tradition passed through generations"],
+            correct: 0
+        },
+        {
+            q: "5. What is the difference between material and non-material culture",
+            options: ["C) One includes physical objects, the other includes beliefs and values", "D) Both are the same", "A) One is old, one is new", "B) One is correct, one is wrong", "E) One is superior to the other"],
+            correct: 0
+        },
+        {
+            q: "6. Which term is associated with Margaret Mead’s studies of adolescence in Samoan society?",
+            options: ["C) Ethnocentrism", "A) Cultural conflict", "E) Power dynamics", "D) Technological determinism", "B) Cultural relativism"],
+            correct: 4
+        },
+        {
+            q: "7. Which concept describes the coexistence of diverse cultures in one society?",
+            options: ["D) Ethnocentrism", "C) Cultural purity", "E) Colonialism", "B) Multiculturalism", "A) Nationalism"],
+            correct: 3
+        },
+        {
+            q: "8. Researchers believe that an individual’s norms and actions should be understood by others in terms of that individual’s own cultural context. This concept is referred to as:",
+            options: ["Cultural interpretation", "Cultural sensitivity", "Cultural relativism", "Cultural boundaries", "Cultural aspect"],
+            correct: 2
+        },
+        {
+            q: "9. An exchange student travels to Morocco to learn local language and culture. The first month he was there, he spent a lot of time at local bazaars where he learned about Moroccan “material culture”. Which of the following is not an example of material culture?",
+            options: ["Traditions", "Vases", "Artifacts", "Souvenirs", "Necklaces"],
+            correct: 0
+        },
+        {
+            q: "10. Proper gestures and body language are important during business interactions. When conducting business with other cultures, how should we understand gestures (such as shaking your head)?",
+            options: ["Gestures are understood by people and animals in the same way", "Gestures are interpreted in the same way by all cultures", "Gestures are not needed", "Gestures are defined uniquely by each culture", "Gestures are universal"],
+            correct: 3
+        },
+        {
+            q: "11. Samat travels to a new country. While in line at the train station, other people stand very close to him closer than in his country. He immediately feels anxious and uncomfortable. The disorientation a person may feel when experiencing an unfamiliar way of life changes in social environments is referred to as:",
+            options: ["Culture shock", "Culture clash", "Cultural independency", "Cultural sickness", "Cultural dependency"],
+            correct: 0
+        },
+        {
+            q: "12. What is the traditional Kazakh string instrument often used in contemporary performances?",
+            options: ["C) Dombyra", "B) Kyl-kobyz", "D) Balalaika", "A) Komuz", "E) Oud"],
+            correct: 0
+        },
+        {
+            q: "13. Which city is considered the cultural and creative hub of modern Kazakhstan?",
+            options: ["B) Almaty", "C) Turkestan", "D) Atyrau", "A) Aktobe", "E) Shymkent"],
+            correct: 0
+        },
+        {
+            q: "14. Which element is often used in modern Kazakh fashion design?",
+            options: ["E) Leather only", "A) Silk from China", "B) Wool from Europe", "C) Traditional ornaments and embroidery", "D) Denim only"],
+            correct: 3
+        },
+        {
+            q: "15. “The Mind of Primitive Man” was written by:",
+            options: ["A) Franz Boas", "B) Edward Tylor", "D) Raymond Williams", "C) Bronisław Malinowski", "E) Stuart Hall"],
+            correct: 0
+        },
+        {
+            q: "16. Ernst Cassirer believed that humans are:",
+            options: ["D) Power seekers", "A) Political animals", "B) Rational calculators", "C) Symbolic animals", "E) Economic beings"],
+            correct: 3
+        },
+        {
+            q: "17. What is a “cultural code”?",
+            options: ["C) A set of symbolic systems and meanings shared by a culture", "E) A scientific theory of biology", "D) A computer program", "B) A universal legal system", "A) A genetic structure that determines culture"],
+            correct: 0
+        },
+        {
+            q: "18. A cultural code can best be described as:",
+            options: ["A) The rules of grammar", "D) The climate of a region", "B) The visual appearance of a culture", "E) Religious texts only", "C) A deep structure of meanings, myths, and values that influence behavior"],
+            correct: 4
+        },
+        {
+            q: "19. In media and communication studies, cultural codes are used to:",
+            options: ["E) Produce industrial goods", "C) Set economic policies", "D) Interpret weather data", "B) Decode and analyze meaning in texts and media", "A) Create scientific models"],
+            correct: 3
+        },
+        {
+            q: "20. Which of the following fields most frequently studies cultural codes?",
+            options: ["E) Architecture", "A) Chemistry", "C) Culturology and Anthropology", "D) Geometry", "B) Engineering"],
+            correct: 2
+        },
+        {
+            q: "21. The idea that “food is a communication system” comes from which approach?",
+            options: ["E) Pharmacology", "B) Semiotics", "D) Behavioral economics", "C) Astronomy", "A) Political science"],
+            correct: 1
+        },
+        {
+            q: "22. When someone misinterprets a cultural gesture, it may be due to:",
+            options: ["B) Lack of education", "C) A misunderstanding of the cultural code", "A) Language error", "D) Memory loss", "E) Technology failure"],
+            correct: 1
+        },
+        {
+            q: "23. Which concept best describes a community's general perception of the world and human existence?",
+            options: ["D) Fashion", "A) Legislation", "C) Geography", "E) Demographics", "B) Worldview"],
+            correct: 4
+        },
+        {
+            q: "24. How are ethos and worldview transmitted within a culture?",
+            options: ["D) Through religion and art", "C) Through language and communication", "B) Through traditions and rituals", "E) All of the above", "A) Through media and education"],
+            correct: 3
+        },
+        {
+            q: "25. What does the term \"ethos\" refer to in cultural studies?",
+            options: ["A) Economic structure", "E) A form of entertainment", "D) A political ideology", "B) A set of ethical norms and moral attitudes shared by a community", "The biological traits of a population"],
+            correct: 3
+        },
+        {
+            q: "26. Which of the following is an element of non-material culture?",
+            options: ["B) Language", "D) Clothing", "E) Food", "C) Tools", "A) Architecture"],
+            correct: 0
+        },
+        {
+            q: "27. What term refers to judging another culture solely by the values and standards of one's own culture?",
+            options: ["B) Cultural relativism", "A) Multiculturalism", "E) Enculturation", "C) Ethnocentrism", "D) Cultural diffusion"],
+            correct: 3
+        },
+        {
+            q: "28. What is the most commonly accepted definition of culture?",
+            options: ["D) Economic system of a nation", "C) Shared beliefs, values, and practices of a group", "B) Technological advancement", "A) Biological inheritance", "E) Physical environment"],
+            correct: 1
+        },
+        {
+            q: "29. Which studio has historically played a central role in producing Kazakh films?",
+            options: ["E) Alatau Films", "B) Kazakhfilm", "A) Studio Mosfilm", "C) Central Asia Pictures", "D) Steppe Studios"],
+            correct: 1
+        },
+        {
+            q: "30. What is the primary function of language in human society?",
+            options: ["B) Survival instinct", "A) Decoration", "E) Imitation", "C) Communication", "D) Genetic transfer"],
+            correct: 3
+        },
+        {
+            q: "31. What is non-verbal communication?",
+            options: ["E) Silent reading", "A) Communication using language", "D) Grammar correction", "C) Writing emails", "B) Communication without words"],
+            correct: 4
+        },
+        {
+            q: "32. Which of the following is NOT a component of verbal communication?",
+            options: ["B) Syntax", "E) Grammar", "D) Facial expressions", "C) Tone of voice", "A) Vocabulary"],
+            correct: 2
+        },
+        {
+            q: "33. What is digitalization in the context of culture?",
+            options: ["C) The integration of digital technologies into cultural practices and institutions", "D) The destruction of traditional customs", "B) Applying mathematical models to society", "E) The development of agricultural tools", "A) Using paper records for data storage"],
+            correct: 0
+        },
+        {
+            q: "34. Which of the following is an example of digital culture?",
+            options: ["B) Oral storytelling", "A) Traditional dances", "E) Religious rituals", "C) Social media content creation", "D) Folk art"],
+            correct: 3
+        },
+        {
+            q: "35. What does the term “digital divide” refer to?",
+            options: ["A) The separation of urban and rural areas", "C) The difference between two cultures", "B) The gap between those who have access to digital technologies and those who do not", "E) Generational change in language", "D) A global peace treaty"],
+            correct: 2
+        },
+        {
+            q: "36. Which of the following best illustrates global digital culture?",
+            options: ["E) National flags", "D) Religious sermons", "B) Traditional pottery", "C) Viral internet memes", "A) A local newspaper"],
+            correct: 3
+        },
+        {
+            q: "37. What role does artificial intelligence (AI) play in digital culture?",
+            options: ["C) It replaces humans in sports", "B) It helps translate languages, create art, and analyze cultural data", "A) It is used only in factories", "E) It prevents online learning", "D) It destroys internet access"],
+            correct: 1
+        },
+        {
+            q: "38. Digital humanities refers to:",
+            options: ["B) Study of ancient tools", "D) Replacement of books with robots", "C) The use of digital tools to study humanities disciplines", "E) Natural sciences", "A) A new religion"],
+            correct: 2
+        },
+        {
+            q: "39. Which social media platform is known for its cultural influence globally?",
+            options: ["E) Firefox", "A) Telegram", "C) TikTok", "D) Excel", "B) WhatsApp"],
+            correct: 2
+        },
+        {
+            q: "40. Which technology is commonly used in the digital preservation of cultural sites?",
+            options: ["E) Morse code", "C) 3D scanning and virtual reality", "D) Typewriters", "B) Artificial intelligence", "A) Steam engines"],
+            correct: 1
+        },
+        {
+            q: "41. Which of the following is an example of digital culture?",
+            options: ["D) Folk art", "A) Traditional dances", "C) Social media content creation", "E) Religious rituals", "B) Oral storytelling"],
+            correct: 2
+        },
+        {
+            q: "42. What is digitalization in the context of culture?",
+            options: ["E) The development of agricultural tools", "C) The integration of digital technologies into cultural practices and institutions", "D) The destruction of traditional customs", "A) Using paper records for data storage", "B) Applying mathematical models to society"],
+            correct: 1
+        },
+        {
+            q: "43. How has digitalization changed the way cultural heritage is preserved?",
+            options: ["E) It limits international cooperation", "A) It has reduced access to heritage", "C) It destroys historical records", "B) It allows for digital archiving and wider dissemination", "D) It prevents cultural exchange"],
+            correct: 3
+        },
+        {
+            q: "44. What is semiotics?",
+            options: ["D) The study of grammar rules", "A) The study of stars", "E) The study of human anatomy", "B) The study of historical facts", "C) The study of signs and symbols and their use or interpretation"],
+            correct: 4
+        },
+        {
+            q: "45. Who is considered one of the founding fathers of modern semiotics?",
+            options: ["B) Charles Darwin", "A) Karl Marx", "C) Ferdinand de Saussure", "D) Albert Einstein", "E) Max Weber"],
+            correct: 2
+        },
+        {
+            q: "46. Which field most commonly uses semiotic analysis today?",
+            options: ["D) Mathematics", "C) Media and cultural studies", "B) Chemistry", "A) Physics", "E) Engineering"],
+            correct: 1
+        },
+        {
+            q: "47. In Peirce’s semiotics, what are the three types of signs?",
+            options: ["C) Word, sound, image", "D) Denotation, connotation, myth", "E) Logical, poetic, emotional", "B) Icon, index, symbol", "A) Natural, supernatural, artificial"],
+            correct: 3
+        },
+        {
+            q: "48. What is a defining characteristic of traditional Turkic culture?",
+            options: ["B) Maritime navigation", "D) Urban industrialization", "E) Slave-based economy", "C) Nomadic pastoralism", "A) Sedentary farming lifestyle"],
+            correct: 3
+        },
+        {
+            q: "49. What is the significance of the Orkhon inscriptions?",
+            options: ["B) Ancient Turkic legal codes", "C) The earliest known written records in a Turkic language", "E) Medical texts", "D) Treaties with China", "A) Religious commandments"],
+            correct: 1
+        },
+        {
+            q: "50. What does the word “Tengri” refer to in ancient Turkic beliefs?",
+            options: ["E) A mountain spirit", "A) A type of garment", "C) The sky deity or god of the heavens", "D) A battle strategy", "B) A sacred book"],
+            correct: 2
+        },
+        {
+            q: "51. What is a “yurt” in Turkic tradition?",
+            options: ["C) A portable round tent used by nomads", "E) A musical instrument", "B) A traditional horse saddle", "A) A royal title", "D) A sacred religious relic"],
+            correct: 0
+        },
+        {
+            q: "52. Which musical instrument is commonly found in Turkic folk culture?",
+            options: ["C) Sitar", "E) Harp", "D) Oud", "A) Violin", "B) Dombra"],
+            correct: 4
+        },
+        {
+            q: "53. What role did oral poetry and storytelling play in Turkic culture?",
+            options: ["B) It was used to pass time during winter", "A) It was mainly entertainment for children", "D) It replaced written language entirely", "C) It preserved history, values, and traditions", "E) It was imported from neighboring cultures"],
+            correct: 3
+        },
+        {
+            q: "54. Which religion had a strong influence on the Turkic peoples before the spread of Islam?",
+            options: ["E) Confucianism", "A) Christianity", "D) Buddhism only", "C) Shamanism and Tengrism", "B) Hinduism"],
+            correct: 3
+        },
+        {
+            q: "55. Cultural hybridization refers to:",
+            options: ["C. The rejection of technological advancements", "A. The loss of national identity", "B. The merging of traditional and modern practices", "D. The revival of indigenous languages", "E. The political unification of states"],
+            correct: 2
+        },
+        {
+            q: "56. Which famous Kazakh poet and philosopher wrote “The Book of Words” (“Kara Sozder”)?",
+            options: ["C. Abai Kunanbayev", "B. Saken Seifullin", "E. Zhambyl Zhabayev", "A. Shakarim", "D. Al-Farabi"],
+            correct: 0
+        },
+        {
+            q: "57. What does the eagle on the Kazakh flag symbolize?",
+            options: ["C. Religion", "A. War", "E. Peace", "B. Power and freedom", "D. Agriculture"],
+            correct: 3
+        },
+        {
+            q: "58. The process of introducing an individual to culture, assimilating existing habits, norms, and values peculiar to a given culture is",
+            options: ["Habits", "Canon", "Inculturation", "Norms", "Values"],
+            correct: 2
+        },
+        {
+            q: "59. The system of values and norms of behavior characteristic of individual demographic, professional and other groups that does not fundamentally contradict the dominant culture is",
+            options: ["Norms", "Religion", "Canon", "Counterculture", "Subculture"],
+            correct: 4
+        },
+        {
+            q: "60. Mass culture is the culture of the masses (people), the majority of members of society, a culture that, in principle, cannot generally be at the highest level with the continuity of cultural development (creativity), so it is also known as",
+            options: ["not popular", "popular", "subculture", "elite", "individual"],
+            correct: 1
+        },
+        {
+            q: "61. What is the basis of the Kazakh reverence for ancestors?",
+            options: ["Family structure", "belief in the protection of aruak (spirits)", "social norms", "filial duty", "sense of duty"],
+            correct: 1
+        },
+        {
+            q: "62. What is a characteristic feature of Kazakh society?",
+            options: ["complex intra-ethnic structure", "belonging to a specific clan (ru)", "significance of social status of an individual", "complex structure of tribal organization", "presence of a heroic ancestor"],
+            correct: 1
+        },
+        {
+            q: "63. Which folk musical instrument is associated with shamanism?",
+            options: ["sybyzgy", "kobyz", "dombra", "sherter", "syrnai"],
+            correct: 1
+        },
+        {
+            q: "64. The central problem of Abai’s philosophy is:",
+            options: ["cognition", "human being", "religion", "ontology"],
+            correct: 1
+        },
+        {
+            q: "65. “Adam bol!” (“Be a human!”) – a principle first proclaimed by:",
+            options: ["Abai", "A. Baitursynov", "Ch. Valikhanov", "A. Bukeykhanov", "Shakarim"],
+            correct: 0
+        },
+        {
+            q: "66. The Kazakh writer, author of the epic novel “The Path of Abai”:",
+            options: ["M. Auezov", "S. Mukanov", "I. Yessenberlin", "G. Mustafin", "S. Seifullin"],
+            correct: 0
+        },
+        {
+            q: "67. Which factor played the most significant role in the formation of nomadic Kazakh culture?",
+            options: ["a) Climate and steppe ecology", "b) Urbanization", "c) Influence of Roman civilization", "d) Geographical isolation", "e) Decline of agriculture"],
+            correct: 0
+        },
+        {
+            q: "68. The concept of “Tengri” in early Turkic culture refers to:",
+            options: ["a) Ancestor", "b) Supreme Sky Deity", "c) Heroic warrior", "d) Prophet", "e) Nature spirit"],
+            correct: 1
+        },
+        {
+            q: "69. The “zhol” (жол) in Kazakh traditional culture most accurately means:",
+            options: ["a) Battle", "b) Path, moral code", "c) Clan name", "d) Ritual dance", "e) Sacrifice"],
+            correct: 1
+        },
+        {
+            q: "70. The term “ethnoculture” refers to:",
+            options: ["a) Individual creativity", "b) Cultural norms of a specific ethnic group", "c) World globalization", "d) Urban lifestyle", "e) Social mobility"],
+            correct: 1
+        },
+        {
+            q: "71. What is characteristic of oral nomadic culture?",
+            options: ["a) Dominance of written literature", "b) Architectural monumentalism", "c) Strong epic storytelling traditions", "d) Printing of books", "e) Latin script development"],
+            correct: 2
+        },
+        {
+            q: "72. “Zheti ata” tradition establishes rules of:",
+            options: ["a) Military hierarchy", "b) Kinship and marriage restrictions", "c) Trade relations", "d) Religious practices", "e) Hospitality"],
+            correct: 1
+        },
+        {
+            q: "73. The Kazakh yurt is an example of:",
+            options: ["a) Stationary architecture", "b) Artistic abstraction", "c) Mobile dwelling adapted to nomadism", "d) Religious structure", "e) Military shelter"],
+            correct: 2
+        },
+        {
+            q: "74. Which instrument traditionally accompanied shamans?",
+            options: ["a) Dombra", "b) Kobyz", "c) Zhetigen", "d) Sybyzgy", "e) Sherter"],
+            correct: 1
+        },
+        {
+            q: "75. The philosophy of Abai emphasizes primarily:",
+            options: ["a) Mysticism", "b) Material acquisition", "c) Humanism and moral perfection", "d) Polytheism", "e) Military heroism"],
+            correct: 2
+        },
+        {
+            q: "76. In Kazakh culture “Asar” means:",
+            options: ["a) Bride’s farewell", "b) Communal mutual help", "c) Funeral ritual", "d) Horse race", "e) Wedding feast"],
+            correct: 1
+        },
+        {
+            q: "77. Which concept expresses gratitude in Kazakh values?",
+            options: ["a) Rakhmet", "b) Zhasau", "c) Aruak", "d) Kydyr", "e) Zheke"],
+            correct: 0
+        },
+        {
+            q: "78. Kazakh ornaments “koshkar muyiz” symbolize:",
+            options: ["a) Female beauty", "b) Military courage", "c) Ram’s horns — strength and prosperity", "d) Celestial sky", "e) Death and rebirth"],
+            correct: 2
+        },
+        {
+            q: "79. The main marriage prohibition in Kazakh culture is:",
+            options: ["a) Marriage with foreigners", "b) Marriage between social classes", "c) Marriage within seven ancestors (zheti ata)", "d) Marriage under 18", "e) Marriage without dowry"],
+            correct: 2
+        },
+        {
+            q: "80. The traditional Kazakh worldview is best described as:",
+            options: ["a) Rational-materialistic", "b) Nomadic-holistic and nature-centered", "c) Urban-industrial", "d) Mediterranean", "e) Secular-technocratic"],
+            correct: 1
+        },
+        {
+            q: "81. “Kyz uzatu” is a ceremony related to:",
+            options: ["a) Funeral", "b) Childbirth", "c) Bride’s departure from her family", "d) Horse sacrifice", "e) Victory celebration"],
+            correct: 2
+        },
+        {
+            q: "82. Culture is generally defined as:",
+            options: ["a biological characteristic", "a system of learned behaviors", "a natural instinct", "a genetic code", "a spontaneous habit"],
+            correct: 1
+        },
+        {
+            q: "83. The term “cultural relativism” refers to:",
+            options: ["judging all cultures by Western standards", "viewing cultures based on global norms", "understanding a culture within its own context", "rejecting all cultural differences", "promoting one universal culture"],
+            correct: 2
+        },
+        {
+            q: "84. Which of the following is an example of intangible cultural heritage?",
+            options: ["monuments", "traditional songs", "archaeological sites", "manuscripts", "architectural complexes"],
+            correct: 1
+        },
+        {
+            q: "85. A dominant culture is:",
+            options: ["a minority culture", "the culture of immigrants", "the culture holding power in a society", "an ancient extinct culture", "a purely religious culture"],
+            correct: 2
+        },
+        {
+            q: "86. The “Kazakh Yurt” is primarily associated with:",
+            options: ["settled agricultural life", "nomadic lifestyle", "urban architecture", "religious rituals", "industrial production"],
+            correct: 1
+        },
+        {
+            q: "87. Tengrianism is best described as:",
+            options: ["a branch of Buddhism", "a form of monotheism centered around the sky deity", "a Christian doctrine", "a type of shamanic dance", "a philosophical school of antiquity"],
+            correct: 1
+        },
+        {
+            q: "88. Which feature is typical of nomadic culture?",
+            options: ["large stationary cities", "intensive agriculture", "high mobility", "caste system", "monumental stone architecture"],
+            correct: 2
+        },
+        {
+            q: "89. Intercultural communication studies:",
+            options: ["genetic adaptation", "exchange of cultural values and meanings", "geological processes", "economic taxation", "legal frameworks"],
+            correct: 1
+        },
+        {
+            q: "90. Who defined culture as “a complex whole that includes knowledge, belief, art, morals, law, and custom”?",
+            options: ["Max Weber", "Edward Tylor", "Emile Durkheim", "Clifford Geertz", "Franz Boas"],
+            correct: 1
+        },
+        {
+            q: "91. High culture usually refers to:",
+            options: ["popular media", "mass entertainment", "elite artistic achievements", "informal folklore", "children’s culture"],
+            correct: 2
+        },
+        {
+            q: "92. The global spread of fast-food chains is an example of:",
+            options: ["cultural isolation", "de-globalization", "cultural homogenization", "reverse diffusion", "cultural taboo"],
+            correct: 2
+        },
+        {
+            q: "93. The main feature of industrial civilization is:",
+            options: ["tribal governance", "machine-based production", "nomadic herding", "sacred kingship", "oral communication only"],
+            correct: 1
+        },
+        {
+            q: "94. Which term refers to symbols, values, norms, and language?",
+            options: ["material culture", "economic culture", "symbolic culture", "biological culture", "ecological culture"],
+            correct: 2
+        },
+        {
+            q: "95. Which of the following is a world intangible heritage site related to Kazakhstan?",
+            options: ["Machu Picchu", "The Great Wall", "Traditional dombra music", "Stonehenge", "Petra"],
+            correct: 2
+        },
+        {
+            q: "96. National identity consists of:",
+            options: ["only economic interests", "shared history, language, and cultural symbols", "random events", "individual emotions", "only political institutions"],
+            correct: 1
+        },
+        {
+            q: "97. A worldview system that explains existence and includes creation myths is called:",
+            options: ["astronomy", "mythology", "algebraic model", "linguistic code", "ecological plan"],
+            correct: 1
+        },
+        {
+            q: "98. The UNESCO Convention of 2003 focuses on:",
+            options: ["protection of endangered animals", "safeguarding intangible cultural heritage", "global trade regulations", "environmental policy", "international security"],
+            correct: 1
+        },
+        {
+            q: "99. Cultural globalization includes:",
+            options: ["isolation of societies", "increased interconnectedness of cultures", "prohibition of travel", "destruction of diversity", "elimination of national symbols"],
+            correct: 1
+        },
+        {
+            q: "100. The term “myth” in cultural studies means:",
+            options: ["only a false story", "a narrative that explains the world through symbols", "a scientific law", "a political manifesto", "an economic strategy"],
+            correct: 1
+        }
+    ];
+
+    let currentIdx = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+    let flagged = new Array(questions.length).fill(false);
+    let isFinished = false;
+    let timeLeft = TEST_CONFIG.timeMinutes * 60;
+    let timerInterval;
+
+    function init() {
+        document.getElementById('studentFullName').textContent = TEST_CONFIG.studentName;
+        document.getElementById('miniAvatar').textContent = TEST_CONFIG.initials;
+        document.getElementById('bigAvatar').textContent = TEST_CONFIG.initials;
+        document.getElementById('subjectName').textContent = TEST_CONFIG.subject;
+        document.getElementById('controlType').textContent = TEST_CONFIG.controlType;
+        document.getElementById('totalTimeText').textContent = `${TEST_CONFIG.timeMinutes} мин.`;
+
+        populateSelect();
+        renderGrid();
+        renderQuestion();
+        updateProgress();
+        startTimer();
+    }
+
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        if (window.innerWidth <= 768) {
+            sidebar.classList.toggle('mobile-open');
+            overlay.classList.toggle('active');
+        } else {
+            sidebar.classList.toggle('collapsed');
+        }
+    }
+
+    function toggleStudentBody() {
+        const body = document.getElementById('studentCardBody');
+        body.style.display = body.style.display === 'none' ? 'flex' : 'none';
+    }
+
+    function toggleAllQuestions() {
+        const panel = document.getElementById('allQuestionsPanel');
+        const list = document.getElementById('allQuestionsList');
+        if (panel.style.display === 'block') {
+            panel.style.display = 'none';
+            return;
+        }
+        list.innerHTML = '';
+        questions.forEach((item, idx) => {
+            const div = document.createElement('div');
+            div.className = 'all-q-item';
+            const status = userAnswers[idx] !== null
+                ? '<span style="color:#00a878; font-weight:600;">Отвечен</span>'
+                : '<span style="color:#999;">Нет ответа</span>';
+            div.innerHTML = `<span><strong>№${idx + 1}.</strong> ${item.q}</span> ${status}`;
+            div.onclick = () => {
+                currentIdx = idx;
+                renderQuestion();
+                panel.style.display = 'none';
+            };
+            list.appendChild(div);
+        });
+        panel.style.display = 'block';
+    }
+
+    function populateSelect() {
+        const select = document.getElementById('questionSelect');
+        select.innerHTML = '';
+        questions.forEach((_, idx) => {
+            const opt = document.createElement('option');
+            opt.value = idx;
+            opt.textContent = `Вопрос № ${idx + 1}`;
+            select.appendChild(opt);
+        });
+    }
+
+    function jumpToQuestion(val) {
+        currentIdx = parseInt(val, 10);
+        renderQuestion();
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            if (isFinished) return;
+            timeLeft--;
+            if (timeLeft <= 0) {
+                timeLeft = 0;
+                finishTest(true);
+            }
+            const mins = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+            const secs = (timeLeft % 60).toString().padStart(2, '0');
+            document.getElementById('timerDisplay').textContent = `00:${mins}:${secs}`;
+        }, 1000);
+    }
+
+    function renderQuestion() {
+        const qData = questions[currentIdx];
+        document.getElementById('questionSelect').value = currentIdx;
+        document.getElementById('questionText').textContent = qData.q;
+
+        const starBtn = document.getElementById('starBtn');
+        starBtn.classList.toggle('active', flagged[currentIdx]);
+
+        const container = document.getElementById('optionsContainer');
+        container.innerHTML = '';
+
+        qData.options.forEach((optText, idx) => {
+            const label = document.createElement('label');
+            label.className = 'option-item';
+
+            if (isFinished) {
+                if (idx === qData.correct) {
+                    label.classList.add('correct-ans');
+                } else if (userAnswers[currentIdx] === idx) {
+                    label.classList.add('wrong-ans');
+                }
+            }
+
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = 'option';
+            radio.checked = userAnswers[currentIdx] === idx;
+            radio.disabled = isFinished;
+            radio.onchange = () => selectOption(idx);
+
+            label.appendChild(radio);
+            label.appendChild(document.createTextNode(optText));
+            container.appendChild(label);
+        });
+
+        renderGrid();
+    }
+
+    function selectOption(optIdx) {
+        if (isFinished) return;
+        userAnswers[currentIdx] = optIdx;
+        updateProgress();
+        renderGrid();
+    }
+
+    function toggleFlag() {
+        flagged[currentIdx] = !flagged[currentIdx];
+        renderQuestion();
+    }
+
+    function renderGrid() {
+        const grid = document.getElementById('questionGrid');
+        grid.innerHTML = '';
+
+        questions.forEach((q, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'grid-btn';
+            btn.textContent = idx + 1;
+
+            if (!isFinished) {
+                if (userAnswers[idx] !== null) btn.classList.add('answered');
+            } else {
+                if (userAnswers[idx] === q.correct) {
+                    btn.classList.add('res-correct');
+                } else {
+                    btn.classList.add('res-wrong');
+                }
+            }
+
+            if (idx === currentIdx) btn.classList.add('current');
+            if (flagged[idx]) btn.classList.add('flagged');
+
+            btn.onclick = () => {
+                currentIdx = idx;
+                renderQuestion();
+            };
+
+            grid.appendChild(btn);
+        });
+    }
+
+    function updateProgress() {
+        const answeredCount = userAnswers.filter(a => a !== null).length;
+        document.getElementById('progressText').textContent = `Вы ответили на ${answeredCount} из ${questions.length}`;
+    }
+
+    function prevQuestion() {
+        if (currentIdx > 0) {
+            currentIdx--;
+            renderQuestion();
+        }
+    }
+
+    function nextQuestion() {
+        if (currentIdx < questions.length - 1) {
+            currentIdx++;
+            renderQuestion();
+        }
+    }
+
+    function finishTest(auto = false) {
+        if (!auto && !confirm('Вы уверены, что хотите завершить тестирование?')) return;
+        isFinished = true;
+        clearInterval(timerInterval);
+
+        let score = 0;
+        questions.forEach((q, idx) => {
+            if (userAnswers[idx] === q.correct) score++;
+        });
+
+        const percent = Math.round((score / questions.length) * 100);
+        document.getElementById('scoreText').textContent = `Результат: ${score} из ${questions.length} (${percent}%)`;
+        document.getElementById('resultBanner').style.display = 'flex';
+        document.getElementById('finishBtn').style.display = 'none';
+
+        renderQuestion();
+    }
+
+    function restartTest() {
+        isFinished = false;
+        currentIdx = 0;
+        userAnswers = new Array(questions.length).fill(null);
+        flagged = new Array(questions.length).fill(false);
+        timeLeft = TEST_CONFIG.timeMinutes * 60;
+        document.getElementById('resultBanner').style.display = 'none';
+        document.getElementById('finishBtn').style.display = 'inline-block';
+        updateProgress();
+        renderQuestion();
+        startTimer();
+    }
+
+    init();
+</script>
+</body>
+</html>
